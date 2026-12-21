@@ -73,6 +73,35 @@
   loop_control:
     label: "{{ item.0.dns | default('unnamed frontend') }} {{ route.path | default('missing path') }}"
 
+- name: Validate JSON-RPC access logging
+  ansible.builtin.assert:
+    that:
+      - item.json_rpc_access_log is boolean
+      - not item.json_rpc_access_log or item.mode | default('') in ['http', 'https']
+    fail_msg: "json_rpc_access_log must be a boolean and is supported only for HTTP/HTTPS frontends."
+  loop: "{{ nginx_frontend_configurations | default([]) }}"
+  loop_control:
+    label: "{{ item.dns | default('unnamed frontend') }}"
+  when: item.json_rpc_access_log is defined
+
+- name: Set up JSON-RPC access logging
+  when: >-
+    nginx_frontend_configurations | default([]) | selectattr('json_rpc_access_log', 'defined')
+    | selectattr('json_rpc_access_log', 'equalto', true) | list | length > 0
+  block:
+    - name: Install the Nginx JavaScript module
+      ansible.builtin.package:
+        name: libnginx-mod-http-js
+        state: present
+
+    - name: Deploy the JSON-RPC access log parser
+      ansible.builtin.copy:
+        src: json_rpc_access.js
+        dest: /etc/nginx/json_rpc_access.js
+        owner: root
+        group: root
+        mode: '0644'
+
 - name: Deploy generated sites config
   template:
     src: "{{item.src}}"

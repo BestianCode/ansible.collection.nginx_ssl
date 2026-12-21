@@ -95,3 +95,17 @@ Run the rendering and policy-validation tests from the collection root
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
+
+## JSON-RPC access logging
+
+Set `json_rpc_access_log: true` on an HTTP or HTTPS frontend to log client IP,
+request ID, request size, HTTP status, and upstream timings in the existing
+Nginx access log. The role installs `libnginx-mod-http-js` on opted-in hosts.
+Nginx generates `X-Request-ID` and forwards it to the upstream.
+
+The `rpc` field contains a JSON string with the number of calls and up to eight
+method names. The parser reads POST bodies already buffered in memory, up to
+16 KiB. It records an outcome when a body is unavailable, oversized, or invalid.
+It does not record RPC parameters, complete request bodies, or response bodies.
+This feature covers HTTP POST requests. The existing HTTP status does not
+indicate the JSON-RPC result status.
