@@ -183,9 +183,7 @@
             proxy_set_header        X-Forwarded-For     $proxy_add_x_forwarded_for;
             proxy_set_header        X-Forwarded-Ssl     on;
             proxy_set_header        X-Real-IP           $remote_addr;
-{% if x.json_rpc_access_log | default(false) %}
             proxy_set_header        X-Request-ID        $request_id;
-{% endif %}
             proxy_http_version      1.1;
 
 {% if _proxy_websocket %}
@@ -222,6 +220,7 @@
 {% endif %}
 {% endif %}
 {% if x.mode is defined and x.mode == 'grpc' %}
+            grpc_set_header         X-Request-ID        $request_id;
 {% set _single_backend = x.backend %}
 {% if _backend_port is not none and (_single_backend is string) and (_single_backend | regex_search(':[0-9]+$')) is not truthy %}
 {% set _single_backend = (_single_backend ~ ':' ~ _backend_port) %}

@@ -96,12 +96,17 @@ Run the rendering and policy-validation tests from the collection root
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
+## Request IDs
+
+Nginx includes `request_id` in the default HTTP access log and forwards it
+as `X-Request-ID` for generated HTTP and gRPC proxies. Add the corresponding
+header directive when defining a proxy in a raw frontend.
+
 ## JSON-RPC access logging
 
 Set `json_rpc_access_log: true` on an HTTP or HTTPS frontend to log client IP,
 request ID, request size, HTTP status, and upstream timings in the existing
 Nginx access log. The role installs `libnginx-mod-http-js` on opted-in hosts.
-Nginx generates `X-Request-ID` and forwards it to the upstream.
 
 The `rpc` field contains a JSON string with the number of calls and up to eight
 method names. The parser reads POST bodies already buffered in memory, up to
