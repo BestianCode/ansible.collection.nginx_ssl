@@ -21,7 +21,8 @@ function metadata(r) {
 
     const requests = Array.isArray(payload) ? payload : [payload];
     const methods = [];
-    for (const request of requests) {
+    for (let index = 0; index < requests.length; index += 1) {
+        const request = requests[index];
         if (request && request.jsonrpc === '2.0' && typeof request.method === 'string'
                 && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(request.method)
                 && methods.indexOf(request.method) === -1) {
